@@ -87,7 +87,7 @@ python api/index.py
 
 ## Demo
 
-🔗 **Live Demo**: [namaanda.my.id](https://namaanda.my.id)  
+🔗 **Live Demo**: https://aigame.prediksikemiskinan.my.id/
 📦 **GitHub**: https://github.com/FlintRaiden/Adversarial-Search-Simulatortic-tac-toe-3x3.git
 
 ## Referensi
