@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adversarial Search — Tic-Tac-Toe AI | 301240028</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+
+<body>
+  <!-- =====================================================================
+       HEADER
+       ===================================================================== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <span class="header-logo">⟨AI⟩</span>
+        <div>
+          <div class="header-title">Adversarial Search Simulator</div>
+          <div class="header-sub">Minimax · Alpha-Beta Pruning · Game Tree</div>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span class="badge badge-blue">Kecerdasan Buatan</span>
+        <span class="badge badge-outline">NIM 301240028</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       LAYOUT UTAMA
+       ===================================================================== -->
+  <main class="main-layout">
+
+    <!-- ── KOLOM KIRI: Panel Kontrol ─────────────────────────────────── -->
+    <aside class="panel panel-control">
+      <h2 class="panel-title">Konfigurasi</h2>
+
+      <!-- Toggle: Mode Algoritma -->
+      <div class="control-group">
+        <label class="control-label">Mode Algoritma</label>
+        <div class="toggle-wrapper">
+          <button id="btn-minimax" class="toggle-btn active" onclick="setAlgoritma('minimax')">
+            Minimax Murni
+          </button>
+          <button id="btn-alphabeta" class="toggle-btn" onclick="setAlgoritma('alphabeta')">
+            + Alpha-Beta
+          </button>
+        </div>
+        <p id="algo-desc" class="control-hint">
+          Semua node dievaluasi tanpa pemangkasan.
+        </p>
+      </div>
+
+      <!-- Slider: Kedalaman Pencarian -->
+      <div class="control-group">
+        <label class="control-label">
+          Kedalaman Pencarian
+          <span class="depth-badge" id="depth-display">9</span>
+        </label>
+        <input
+          type="range"
+          id="depth-slider"
+          min="1" max="9" value="9"
+          class="depth-slider"
+          oninput="updateDepth(this.value)"
+        />
+        <div class="depth-labels">
+          <span>1 (Cepat)</span>
+          <span>9 (Optimal)</span>
+        </div>
+      </div>
+
+      <!-- Status Giliran -->
+      <div class="control-group">
+        <label class="control-label">Status Permainan</label>
+        <div id="status-box" class="status-box status-human">
+          Giliran Anda (X) — Klik kotak untuk bermain
+        </div>
+      </div>
+
+      <!-- Tombol Reset -->
+      <button class="btn-reset" onclick="resetPermainan()">
+        ↺ Reset Permainan
+      </button>
+
+      <!-- Legenda -->
+      <div class="legenda">
+        <div class="legenda-item">
+          <span class="mark mark-x">X</span>
+          <span>Anda (Human)</span>
+        </div>
+        <div class="legenda-item">
+          <span class="mark mark-o">O</span>
+          <span>AI (Mesin)</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── KOLOM TENGAH: Papan Permainan ──────────────────────────────── -->
+    <section class="panel panel-board">
+      <h2 class="panel-title">Papan Permainan</h2>
+
+      <!-- Grid 3×3 -->
+      <div class="board-container">
+        <div id="board" class="board-grid">
+          <!-- 9 sel papan dirender oleh JavaScript -->
+        </div>
+        <!-- Overlay pesan akhir permainan -->
+        <div id="game-over-overlay" class="game-over-overlay hidden">
+          <div class="game-over-card">
+            <div id="game-over-icon" class="game-over-icon">🏆</div>
+            <div id="game-over-msg" class="game-over-msg">Permainan Selesai</div>
+            <button class="btn-reset-small" onclick="resetPermainan()">Main Lagi</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info Skor Sesi -->
+      <div class="score-row">
+        <div class="score-item score-human">
+          <div class="score-label">Human (X)</div>
+          <div id="skor-human" class="score-val">0</div>
+        </div>
+        <div class="score-item score-draw">
+          <div class="score-label">Seri</div>
+          <div id="skor-seri" class="score-val">0</div>
+        </div>
+        <div class="score-item score-ai">
+          <div class="score-label">AI (O)</div>
+          <div id="skor-ai" class="score-val">0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── KOLOM KANAN: Metrik & Game Tree ────────────────────────────── -->
+    <aside class="panel panel-metrics">
+      <h2 class="panel-title">Analisis Algoritma</h2>
+
+      <!-- Counter Node -->
+      <div class="metrics-grid">
+        <div class="metric-card metric-minimax">
+          <div class="metric-label">Node Minimax</div>
+          <div id="counter-minimax" class="metric-val">—</div>
+          <div class="metric-sublabel">Tanpa Pruning</div>
+        </div>
+        <div class="metric-card metric-ab">
+          <div class="metric-label">Node Alpha-Beta</div>
+          <div id="counter-ab" class="metric-val">—</div>
+          <div class="metric-sublabel">Dengan Pruning</div>
+        </div>
+      </div>
+
+      <!-- Persentase penghematan -->
+      <div id="efisiensi-box" class="efisiensi-box hidden">
+        <span class="efisiensi-label">Penghematan Node:</span>
+        <span id="efisiensi-pct" class="efisiensi-val">0%</span>
+      </div>
+
+      <!-- Waktu komputasi AI -->
+      <div class="metric-row">
+        <span class="metric-inline-label">Waktu Komputasi AI</span>
+        <span id="waktu-ai" class="metric-inline-val">— ms</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-inline-label">Skor Evaluasi Langkah</span>
+        <span id="skor-langkah" class="metric-inline-val">—</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-inline-label">Mode Aktif</span>
+        <span id="mode-aktif" class="metric-inline-val badge badge-blue">Minimax</span>
+      </div>
+
+      <!-- Visualisasi Game Tree -->
+      <div class="tree-section">
+        <div class="tree-header">
+          <span class="tree-title">Visualisasi Game Tree</span>
+          <span class="tree-sub">(3 level dari posisi saat ini)</span>
+        </div>
+        <div id="tree-container" class="tree-container">
+          <div class="tree-empty">
+            Pohon keputusan akan muncul setelah AI membuat langkah pertamanya.
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- =====================================================================
+       FOOTER
+       ===================================================================== -->
+  <footer class="site-footer">
+    <span>Muhamad Rafli Ardiansyah · NIM 301240028 · Kecerdasan Buatan S1 Teknik Informatika</span>
+    <span>Minimax &amp; Alpha-Beta Pruning via Bitboard Representation</span>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
